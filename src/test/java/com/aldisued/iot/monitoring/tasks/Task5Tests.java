@@ -16,34 +16,44 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 @Sql(scripts = "/sql/task-5-test-data.sql", executionPhase = ExecutionPhase.BEFORE_TEST_CLASS)
 public class Task5Tests extends IntegrationTestBase {
 
-  private static final UUID SENSOR_ID = UUID.fromString(
-      "e3242ea2-0514-46d3-aad8-b2012980c41c");
+    private static final UUID SENSOR_ID = UUID.fromString("e3242ea2-0514-46d3-aad8-b2012980c41c");
 
-  private static final String BASE_ENDPOINT = "/alerts";
+    private static final UUID SENSOR_ID_WITH_NO_ALERTS =
+            UUID.fromString("9c70d125-74c8-4e0a-a338-e081bb6ad44e");
 
-  @Autowired
-  private MockMvc mockMvc;
+    private static final String BASE_ENDPOINT = "/alerts";
 
-  @Test
-  public void getLatestAlertForExistingSensor() throws Exception {
-    mockMvc.perform(MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest")
-        .queryParam("sensorId", SENSOR_ID.toString()))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.message", Matchers.equalTo("Temperature alert 4")));
-  }
+    @Autowired private MockMvc mockMvc;
 
-  @Test
-  public void verifyMissingSensorIdHandling() throws Exception {
-    mockMvc.perform(MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest"))
-        .andExpect(status().isBadRequest());
-  }
+    @Test
+    public void getLatestAlertForExistingSensor() throws Exception {
+        mockMvc.perform(
+                        MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest")
+                                .queryParam("sensorId", SENSOR_ID.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message", Matchers.equalTo("Temperature alert 4")));
+    }
 
-  @Test
-  public void verifyMissingAlertHandling() throws Exception {
-    mockMvc.perform(MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest")
-            .queryParam("sensorId", UUID.randomUUID().toString()))
-        .andExpect(status().isNotFound());
-  }
+    @Test
+    public void verifyMissingSensorIdHandling() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest"))
+                .andExpect(status().isBadRequest());
+    }
 
+    @Test
+    public void verifyMissingSensor() throws Exception {
+        mockMvc.perform(
+                        MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest")
+                                .queryParam("sensorId", UUID.randomUUID().toString()))
+                .andExpect(status().isNotFound());
+    }
 
+    // The previous test case is for a missing sensor, this one is for a sensor with no alerts
+    @Test
+    public void verifyMissingAlertHandling() throws Exception {
+        mockMvc.perform(
+                        MockMvcRequestBuilders.get(BASE_ENDPOINT + "/latest")
+                                .queryParam("sensorId", SENSOR_ID_WITH_NO_ALERTS.toString()))
+                .andExpect(status().isNotFound());
+    }
 }
