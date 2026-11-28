@@ -47,14 +47,13 @@ public class AlertService {
     }
 
     @Transactional(readOnly = true)
-    public AlertDto findLastAlertBySensorId(UUID sensorId) {
+    public Alert findLastAlertBySensorId(UUID sensorId) {
         if (!sensorRepository.existsById(sensorId)) {
             throw new SensorNotFoundException(sensorId.toString());
         }
 
-        return AlertDto.from(
-                alertRepository
+        return alertRepository
                         .findFirstBySensorIdOrderByTimestampDesc(sensorId)
-                        .orElseThrow(AlertNotFoundException::new));
+                        .orElseThrow(AlertNotFoundException::new);
     }
 }
