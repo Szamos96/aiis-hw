@@ -54,7 +54,7 @@ public class Task4Tests extends IntegrationTestBase {
     mockMvc.perform(MockMvcRequestBuilders.post(BASE_ENDPOINT)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(sensorDto)))
-        .andExpect(status().isOk());
+        .andExpect(status().isCreated());
 
     mockMvc.perform(MockMvcRequestBuilders.post(BASE_ENDPOINT)
             .contentType(MediaType.APPLICATION_JSON)

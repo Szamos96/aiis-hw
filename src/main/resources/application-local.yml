@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/monitoring
+    username: "monitoring_user"
+    password: "IOT123!"
+
+  kafka:
+    bootstrap-servers: localhost:9092

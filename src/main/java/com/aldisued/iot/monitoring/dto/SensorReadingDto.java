@@ -1,10 +1,10 @@
 package com.aldisued.iot.monitoring.dto;
 
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record SensorReadingDto(
-    UUID sensorId,
-    Double value,
-    LocalDateTime timestamp
-) {}
+        @NotNull(message = "Sensor ID is required") UUID sensorId,
+        @NotNull(message = "Sensor reading value is required") Double value,
+        @NotNull(message = "Sensor reading timestamp is required") LocalDateTime timestamp) {}
